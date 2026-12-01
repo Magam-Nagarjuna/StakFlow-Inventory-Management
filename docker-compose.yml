@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stakflow-postgres
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME:-stakflow_db}
+      POSTGRES_USER: ${DB_USER:-stakflow}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-stakflow_dev_password}
+    volumes:
+      - stakflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-stakflow} -d ${DB_NAME:-stakflow_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  stakflow_pgdata:
+    name: stakflow_pgdata
